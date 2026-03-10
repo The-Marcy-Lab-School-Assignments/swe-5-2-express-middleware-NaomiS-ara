@@ -54,3 +54,90 @@ const quotes = [
 app.listen(port, () => {
   console.log(`Server listening on http://localhost:${port}`);
 });
+
+
+const express = require('express')
+const path = require('path')
+
+//const app = express()
+const PORT = 8080
+
+// Quotes data
+/* const quotes = [
+  { id: 1, text: "Science is a way of thinking much more than it is a body of knowledge.", author: "Carl Sagan", topic: "science" },
+  { id: 2, text: "The important thing is not to stop questioning.", author: "Albert Einstein", topic: "science" },
+  { id: 3, text: "The unexamined life is not worth living.", author: "Socrates", topic: "philosophy" },
+  { id: 4, text: "Happiness depends upon ourselves.", author: "Aristotle", topic: "philosophy" },
+  { id: 5, text: "Life is what happens when you're busy making other plans.", author: "John Lennon", topic: "life" },
+  { id: 6, text: "In the middle of difficulty lies opportunity.", author: "Albert Einstein", topic: "life" },
+  { id: 7, text: "The purpose of our lives is to be happy.", author: "Dalai Lama", topic: "life" },
+  { id: 8, text: "Somewhere, something incredible is waiting to be known.", author: "Carl Sagan", topic: "science" },
+  { id: 9, text: "He who thinks great thoughts, often makes great errors.", author: "Martin Heidegger", topic: "philosophy" },
+  { id: 10, text: "Turn your wounds into wisdom.", author: "Oprah Winfrey", topic: "life" }
+]
+*/
+/* ---------------- Middleware ---------------- */
+
+// logRoutes middleware
+const logRoutes = (req, res, next) => {
+  const timestamp = new Date().toISOString()
+  console.log(`${timestamp} ${req.method} ${req.url}`)
+  next()
+}
+
+// register middleware BEFORE routes
+app.use(logRoutes)
+
+// serve frontend static files
+const frontendPath = path.join(__dirname, '../frontend')
+app.use(express.static(frontendPath))
+
+
+/* ---------------- Controllers ---------------- */
+
+// GET /api/quotes
+const getQuotes = (req, res) => {
+  const { topic } = req.query
+
+  if (topic) {
+    const filteredQuotes = quotes.filter(q => q.topic === topic)
+    return res.json(filteredQuotes)
+  }
+
+  res.json(quotes)
+}
+
+// GET /api/quotes/:id
+const getQuoteById = (req, res) => {
+  const id = Number(req.params.id)
+
+  const quote = quotes.find(q => q.id === id)
+
+  if (!quote) {
+    return res.status(404).json({ error: "Quote not found" })
+  }
+
+  res.json(quote)
+}
+
+
+/* ---------------- Routes ---------------- */
+
+app.get('/api/quotes', getQuotes)
+app.get('/api/quotes/:id', getQuoteById)
+
+
+/* ---------------- Catch-all 404 ---------------- */
+
+const handleNotFound = (req, res) => {
+  res.status(404).json({ error: "Route not found" })
+}
+
+app.use(handleNotFound)
+
+
+/* ---------------- Start Server ---------------- */
+
+app.listen(PORT, () => {
+  console.log(`Server listening on http://localhost:${PORT}`)
+})
